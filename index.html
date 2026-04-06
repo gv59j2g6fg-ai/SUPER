@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Super Calculator</title>
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#111827;
+      --accent2:#0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom) 14px;
+    }
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 0 24px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #111827 0%, #374151 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      margin-bottom: 14px;
+    }
+    .hero h1{
+      margin: 0 0 8px 0;
+      font-size: 30px;
+      line-height: 1.05;
+    }
+    .hero p{
+      margin: 0;
+      color: #e5e7eb;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    .section-title {
+      margin: 0 0 12px 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 620px) {
+      .inputs { grid-template-columns: 1fr 1fr; }
+    }
+    .field label{
+      display:block;
+      margin: 0 0 6px 2px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .input-wrap{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background:#f9fafb;
+      padding: 0 12px;
+    }
+    input, select {
+      width:100%;
+      border:none;
+      outline:none;
+      background:transparent;
+      padding: 14px 0;
+      font-size: 17px;
+      color: var(--text);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .suffix{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .result-hero {
+      background: linear-gradient(180deg, #ecfeff 0%, #ffffff 100%);
+      border: 1px solid #ccfbf1;
+    }
+    .eyebrow{
+      font-size:12px;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color: var(--accent2);
+      font-weight: 800;
+      margin: 0 0 8px 0;
+    }
+    .big{
+      font-size: clamp(34px, 7vw, 52px);
+      line-height:1;
+      font-weight: 900;
+      margin: 0 0 10px 0;
+      word-break: break-word;
+    }
+    .muted{
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .stat-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+    .stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px;
+    }
+    .stat .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:700;
+    }
+    .stat .value{
+      font-size:24px;
+      font-weight:900;
+      line-height:1.1;
+    }
+    .summary{
+      margin-top:14px;
+      padding:14px;
+      background:#f9fafb;
+      border:1px solid var(--line);
+      border-radius:18px;
+      font-size:14px;
+      line-height:1.55;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button.action{
+      border:none;
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      min-height:48px;
+    }
+    .primary{
+      background:var(--accent);
+      color:#fff;
+      flex:1 1 180px;
+    }
+    .secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+      flex:1 1 160px;
+    }
+    .footer-note{
+      margin-top:16px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    th {
+      background: #f9fafb;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    .right { text-align: right; }
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px;
+    }
+  </style>
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+</head>
+<body>
+  <div class="app">
+    <div class="hero">
+      <h1>Super Calculator</h1>
+      <p>Works in Safari on iPhone and iPad. Enter your own balance, salary, salary sacrifice and return rate to estimate your super by retirement.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="calculator" onclick="switchTab('calculator')">Calculator</button>
+      <button class="tab-btn" data-tab="progression" onclick="switchTab('progression')">Year by year</button>
+    </div>
+
+    <div id="calculator" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <h2 class="section-title">Your inputs</h2>
+          <div class="inputs">
+            <div class="field">
+              <label for="currentBalance">Current super balance</label>
+              <div class="input-wrap">
+                <input id="currentBalance" type="number" inputmode="decimal" value="120000">
+                <span class="suffix">AUD</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="currentAge">Current age</label>
+              <div class="input-wrap">
+                <input id="currentAge" type="number" inputmode="numeric" value="51">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="retirementAge">Retirement age</label>
+              <div class="input-wrap">
+                <input id="retirementAge" type="number" inputmode="numeric" value="65">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="salary">Annual salary</label>
+              <div class="input-wrap">
+                <input id="salary" type="number" inputmode="decimal" value="80000">
+                <span class="suffix">AUD</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sgRate">Employer super rate</label>
+              <div class="input-wrap">
+                <input id="sgRate" type="number" inputmode="decimal" step="0.1" value="11.5">
+                <span class="suffix">%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="salarySacrifice">Salary sacrifice amount</label>
+              <div class="input-wrap">
+                <input id="salarySacrifice" type="number" inputmode="decimal" value="250">
+                <span class="suffix">AUD</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="frequency">Salary sacrifice frequency</label>
+              <div class="input-wrap">
+                <select id="frequency">
+                  <option value="52" selected>Weekly</option>
+                  <option value="26">Fortnightly</option>
+                  <option value="12">Monthly</option>
+                  <option value="1">Yearly</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="returnRate">Estimated annual return</label>
+              <div class="input-wrap">
+                <input id="returnRate" type="number" inputmode="decimal" step="0.1" value="7">
+                <span class="suffix">%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="wageGrowth">Annual wage growth</label>
+              <div class="input-wrap">
+                <input id="wageGrowth" type="number" inputmode="decimal" step="0.1" value="3">
+                <span class="suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="action primary" onclick="calculate()">Calculate</button>
+            <button class="action secondary" onclick="resetFields()">Reset</button>
+          </div>
+
+          <div class="footer-note">
+            Estimate only. Real balances vary with investment returns, fees, insurance, tax, contribution caps, breaks in work, and salary changes.
+          </div>
+        </div>
+
+        <div>
+          <div class="card result-hero">
+            <div class="eyebrow">Projected balance at retirement</div>
+            <div class="big" id="finalBalance">$0</div>
+            <div class="muted" id="headlineText">Fill in your numbers and tap Calculate.</div>
+
+            <div class="stat-grid">
+              <div class="stat">
+                <div class="label">Years to retirement</div>
+                <div class="value" id="yearsValue">0</div>
+              </div>
+              <div class="stat">
+                <div class="label">First year total contributions</div>
+                <div class="value" id="firstYearTotal">$0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Employer contributions now</div>
+                <div class="value" id="employerNow">$0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Salary sacrifice now</div>
+                <div class="value" id="sacrificeNow">$0</div>
+              </div>
+            </div>
+
+            <div class="summary" id="summaryBox">
+              Your breakdown will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="progression" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Year by year progression</h2>
+        <div class="muted" style="margin-bottom:12px;">Shows each year, age and estimated balance after that year’s contributions and growth.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Age</th>
+                <th class="right">Opening balance</th>
+                <th class="right">Contributions</th>
+                <th class="right">Growth</th>
+                <th class="right">Closing balance</th>
+              </tr>
+            </thead>
+            <tbody id="progressionBody">
+              <tr><td colspan="6" class="empty">Enter your numbers and tap Calculate.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function n(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat('en-AU', {
+        style: 'currency',
+        currency: 'AUD',
+        maximumFractionDigits: 0
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+    }
+
+    function calculate() {
+      const currentBalance = n('currentBalance');
+      const currentAge = n('currentAge');
+      const retirementAge = n('retirementAge');
+      const salary = n('salary');
+      const sgRate = n('sgRate') / 100;
+      const salarySacrifice = n('salarySacrifice');
+      const frequency = n('frequency');
+      const returnRate = n('returnRate') / 100;
+      const wageGrowth = n('wageGrowth') / 100;
+
+      const years = Math.floor(retirementAge - currentAge);
+
+      if (years <= 0) {
+        document.getElementById('finalBalance').textContent = '$0';
+        document.getElementById('headlineText').textContent = 'Retirement age must be greater than current age.';
+        document.getElementById('yearsValue').textContent = '0';
+        document.getElementById('firstYearTotal').textContent = '$0';
+        document.getElementById('employerNow').textContent = '$0';
+        document.getElementById('sacrificeNow').textContent = '$0';
+        document.getElementById('summaryBox').innerHTML = 'Please enter a retirement age above your current age.';
+        document.getElementById('progressionBody').innerHTML = '<tr><td colspan="6" class="empty">Please enter a retirement age above your current age.</td></tr>';
+        return;
+      }
+
+      let balance = currentBalance;
+      let yearlySalary = salary;
+      const annualSacrificeStart = salarySacrifice * frequency;
+
+      let totalEmployer = 0;
+      let totalSacrifice = 0;
+      let rows = '';
+
+      for (let year = 0; year < years; year++) {
+        const currentYear = new Date().getFullYear();
+        const displayYear = currentYear + year;
+        const age = currentAge + (year + 1);
+        const openingBalance = balance;
+        const employer = yearlySalary * sgRate;
+        const sacrifice = annualSacrificeStart * Math.pow(1 + wageGrowth, year);
+        const contributions = employer + sacrifice;
+        const growth = openingBalance * returnRate;
+        const closingBalance = openingBalance + growth + contributions;
+
+        rows += `
+          <tr>
+            <td>${displayYear}</td>
+            <td>${age}</td>
+            <td class="right">${money(openingBalance)}</td>
+            <td class="right">${money(contributions)}</td>
+            <td class="right">${money(growth)}</td>
+            <td class="right"><strong>${money(closingBalance)}</strong></td>
+          </tr>
+        `;
+
+        totalEmployer += employer;
+        totalSacrifice += sacrifice;
+        balance = closingBalance;
+        yearlySalary *= (1 + wageGrowth);
+      }
+
+      const firstYearEmployer = salary * sgRate;
+      const firstYearTotal = firstYearEmployer + annualSacrificeStart;
+      const totalContributions = totalEmployer + totalSacrifice;
+      const estimatedGrowth = balance - currentBalance - totalContributions;
+
+      document.getElementById('finalBalance').textContent = money(balance);
+      document.getElementById('headlineText').textContent =
+        `Based on ${years} years, ${(returnRate * 100).toFixed(1)}% annual return and ${(wageGrowth * 100).toFixed(1)}% wage growth.`;
+      document.getElementById('yearsValue').textContent = years;
+      document.getElementById('firstYearTotal').textContent = money(firstYearTotal);
+      document.getElementById('employerNow').textContent = money(firstYearEmployer);
+      document.getElementById('sacrificeNow').textContent = money(annualSacrificeStart);
+      document.getElementById('summaryBox').innerHTML = `
+        Starting balance: <strong>${money(currentBalance)}</strong><br>
+        Estimated total employer contributions: <strong>${money(totalEmployer)}</strong><br>
+        Estimated total salary sacrifice contributions: <strong>${money(totalSacrifice)}</strong><br>
+        Estimated total contributions: <strong>${money(totalContributions)}</strong><br>
+        Estimated investment growth: <strong>${money(estimatedGrowth)}</strong>
+      `;
+      document.getElementById('progressionBody').innerHTML = rows;
+    }
+
+    function resetFields() {
+      document.getElementById('currentBalance').value = 120000;
+      document.getElementById('currentAge').value = 51;
+      document.getElementById('retirementAge').value = 65;
+      document.getElementById('salary').value = 80000;
+      document.getElementById('sgRate').value = 11.5;
+      document.getElementById('salarySacrifice').value = 250;
+      document.getElementById('frequency').value = 52;
+      document.getElementById('returnRate').value = 7;
+      document.getElementById('wageGrowth').value = 3;
+      calculate();
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
